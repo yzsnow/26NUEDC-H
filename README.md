@@ -6,6 +6,7 @@
 ZDT 闭环步进电机，使钢球在静止或小车运动时保持在指定位置。
 
 > 赛题原文：[H题_车载平衡滚球运动控制系统.pdf](./H题_车载平衡滚球运动控制系统.pdf)
+> 网页数字孪生与可视化 PID 调参台：[web-digital-twin/index.html](./web-digital-twin/index.html)（零依赖离线单文件，详见 [说明](./web-digital-twin/README.md)）
 
 ![小车实物](./小车实物.jpg)
 
@@ -286,17 +287,18 @@ UART 参数为 `115200, 8N1`。代码假设电机地址 `1`、固定校验字节
 │  ├─ Hardware/                       # 电机、编码器、灰度、G356、OLED、按键
 │  ├─ empty.syscfg                    # 外设与引脚配置源
 │  └─ keil/*.uvprojx                  # Keil uVision 工程入口
-└─ maixcam2/
-   ├─ 带前馈通信/                     # 当前推荐的完整视觉控制版本
-   │  ├─ main.py                      # MaixPy 入口和模式调度
-   │  ├─ cascade.py                   # HOLD 三级级联控制
-   │  ├─ task3_ctrl.py                # 任务 3 控制器与状态机
-   │  ├─ inertia_feedforward.py       # 惯性帧解析与有界前馈
-   │  ├─ ball_position.py             # 像素到物理位置映射和滤波
-   │  ├─ zdt_motor.py                 # ZDT Emm UART 协议
-   │  └─ models/                      # MaixCAM2 YOLO26 模型
-   ├─ 未加通信/                       # 不含底盘前馈的对照版本
-   └─ 自动采集训练集/                 # 独立的定时拍照工具
+├─ maixcam2/
+│  ├─ 带前馈通信/                     # 当前推荐的完整视觉控制版本
+│  │  ├─ main.py                      # MaixPy 入口和模式调度
+│  │  ├─ cascade.py                   # HOLD 三级级联控制
+│  │  ├─ task3_ctrl.py                # 任务 3 控制器与状态机
+│  │  ├─ inertia_feedforward.py       # 惯性帧解析与有界前馈
+│  │  ├─ ball_position.py             # 像素到物理位置映射和滤波
+│  │  ├─ zdt_motor.py                 # ZDT Emm UART 协议
+│  │  └─ models/                      # MaixCAM2 YOLO26 模型
+│  ├─ 未加通信/                       # 不含底盘前馈的对照版本
+│  └─ 自动采集训练集/                 # 独立的定时拍照工具
+└─ web-digital-twin/                  # 浏览器端 1:1 物理数字孪生与可视化 PID/前馈调参台
 ```
 
 ## 构建与运行
@@ -332,6 +334,14 @@ UART 参数为 `115200, 8N1`。代码假设电机地址 `1`、固定校验字节
 
 该工具不加载 YOLO 模型、不连接 ZDT 电机或底盘，也不录像、不向外传输画面。它只用于赛前
 制作钢球检测训练数据，不属于赛题第 1 问的图传设备或软件。
+
+### 网页数字孪生与可视化 PID 调参台
+
+`web-digital-twin/` 提供零依赖、可离线运行的 1:1 物理仿真与可视化调参台（含 MaixCAM2/OLED 双虚拟硬件屏、TASK3 闭式反解自标定、50 Hz `A5 5A` 惯性前馈及 4 组 A/B 基准对比实验）：
+
+- **直接打开**：浏览器打开 [web-digital-twin/index.html](./web-digital-twin/index.html)（无需安装依赖，纯离线运行）。
+- **回归测试**：`node web-digital-twin/test_engine.mjs`（验证符号、CRC16 惯性帧、TASK3、前馈收益与 `SAFE_LOST` 保护）。
+- **重新构建**：`node web-digital-twin/build.mjs`（从 `engine.js` 与 `app_ui.js` 生成离线单文件 `index.html`）。
 
 更详细的现场步骤见 [视觉控制说明](./maixcam2/带前馈通信/README.md)、
 [TASK3 现场操作](./maixcam2/带前馈通信/TASK3_现场操作.md) 和
